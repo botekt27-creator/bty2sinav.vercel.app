@@ -7,9 +7,10 @@ input,select,textarea{box-sizing:border-box;width:100%;padding:12px;background:#
 button{width:100%;padding:14px;margin-top:14px;background:#5b8fff;color:#fff;border:0;border-radius:10px;font:600 16px system-ui}
 a{color:#9fb0c4;cursor:pointer;text-decoration:underline}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #2e3b4e;padding:6px}td input{width:64px;padding:4px}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:16px}.g button{margin:0;padding:26px;background:#131a23;border:3px solid #2e3b4e;border-radius:16px;font-size:18px}.g b{display:block;width:64px;height:64px;line-height:64px;margin:0 auto 8px;border-radius:50%;background:#5b8fff;font-size:30px}
+.b{width:auto;margin:0 8px 8px 0;padding:10px 16px}.sk{display:flex;gap:8px}.sk button{background:#1b2634;border:2px solid #2e3b4e}.sk .a{border-color:#5b8fff;color:#5b8fff}.kl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.kl button{margin:0;background:#131a23;border:2px solid #2e3b4e;font-weight:400}.kl b{display:block;font-size:28px;color:#5b8fff}.tb{overflow-x:auto}tr[onclick]{cursor:pointer}th{text-align:left}@media print{button,header p{display:none}body,.k{background:#fff;color:#000}}
 </style></head><body><main>
 <header><h1>💻 Bilişim Teknolojileri ve Yazılım</h1><p id="alt"></p></header>
-<div id="app"></div><p style="text-align:center"><a onclick="ogretmen()">Öğretmen girişi</a></p></main>
+<div id="app"></div><p id="ogl" style="text-align:center"><a onclick="ogretmen()">Öğretmen girişi</a></p></main>
 <script>
 // BURAYI DOLDURUN
 const URL_="https://vstnlhpwlchnerkbnzuj.supabase.co", KEY="sb_publishable_GeJPfoE1j7iZWSPItTgf9Q_7QFVwXdV";
@@ -93,10 +94,50 @@ app.innerHTML='<div class="k"><h2>Sınavın kaydedildi ✅</h2></div>'}catch{$("
 let token,liste=[];
 function ogretmen(){app.innerHTML=`<div class="k"><h2>Öğretmen girişi</h2><label>E-posta</label><input id="ep" type="email"><label>Şifre</label><input id="sf" type="password"><button onclick="oturum()">Giriş</button></div>`}
 async function oturum(){const r=await api("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:$("ep").value,password:$("sf").value})});if(!r.ok)return alert("Giriş başarısız.");token=(await r.json()).access_token;panel()}
-async function panel(sube=""){const r=await api("/rest/v1/sinav2_sonuc?select=*&order=sube,okul_no",{},token);if(!r.ok)return alert("Sonuçlar alınamadı.");liste=await r.json();
-const g=liste.filter(x=>!sube||x.sube==sube);
-app.innerHTML=`<div class="k"><select onchange="panel(this.value)"><option value="">Tüm şubeler</option>${[..."ABCDEF"].map(x=>`<option ${sube=="6/"+x?"selected":""}>6/${x}</option>`).join("")}</select><p>${g.length} öğrenci</p><p><a onclick="panel5()">5. sınıf teslimlerini göster</a></p><button onclick="csv()">Tümünü Excel için indir (CSV)</button></div>`+g.map(x=>`<div class="k"><b>${esc(x.sube)} · ${x.okul_no} · ${esc(x.ad_soyad)} — Puan: ${x.puan}</b></div>`).join("")}
-function csv(){const h=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+[["Şube","No","Ad Soyad","Puan"],...liste.map(x=>[x.sube,x.okul_no,x.ad_soyad,x.puan])].map(s=>s.map(h).join(";")).join("\n")]));a.download="6_sinif_sonuclar.csv";a.click()}
+const OT="/rest/v1/", SINIFLAR=[5,6].flatMap(n=>[..."ABCDEF"].map(x=>n+"/"+x));
+let D=[],ANAHTAR=[],git={s:null,sekme:0};
+const yuv=x=>Math.round(x*100)/100, ad_=s=>esc(String(s).replace("/","-"));
+const enCok=n=>yuv(ANAHTAR.filter(k=>k.soru.split(".")[0]==n).reduce((t,k)=>t+ +k.puan,0));
+const oto=(x,n)=>yuv(ANAHTAR.filter(k=>k.soru.split(".")[0]==n&&x.cevaplar?.[k.soru]===k.dogru).reduce((t,k)=>t+ +k.puan,0));
+const alinan=(x,n)=>x.duzeltme?.[n]??oto(x,n);
+const dogru=x=>S.filter((q,i)=>alinan(x,i+1)>=enCok(i+1)-.01).length;
+const ort=l=>{const p=l.filter(x=>x.puan!=null);return p.length?Math.round(p.reduce((t,x)=>t+x.puan,0)/p.length):"—"};
+async function al(yol){const r=await api(OT+yol,{},token);if(!r.ok)throw 0;return r.json()}
+async function panel(){try{const[a,b,k]=await Promise.all([al("sinav2_sonuc?select=*"),al("sinav5_teslim?select=*"),al("sinav2_anahtar?select=*")]);if(!k.length)throw 0;ANAHTAR=k;
+D=[...a.map(x=>({...x,g:6})),...b.map(x=>({...x,g:5,puan:x.puan_writer==null||x.puan_impress==null?null:Math.round(+x.puan_writer+ +x.puan_impress)}))].sort((x,y)=>x.sube.localeCompare(y.sube)||x.ad_soyad.localeCompare(y.ad_soyad,"tr"));ciz()}
+catch{alert("Kayıtlar alınamadı. panel.sql çalıştırıldı mı, doğru e-postayla mı girdiniz?")}}
+const secilen=()=>D.map((x,i)=>[x,i]).filter(([x])=>!git.s||x.sube==git.s);
+const dg=(yazi,is)=>`<button class="b" onclick="${is}">${yazi}</button>`;
+function sekme(n){git.sekme=n;ciz()}
+function sinifAc(i){git.s=i<0?"":SINIFLAR[i];ciz()}
+function geri(){git={s:null,sekme:0};ciz()}
+function ciz(){document.querySelector("main").style.maxWidth="980px";
+document.querySelector("header").innerHTML=`<h1>📋 Öğretmen paneli</h1><p><a onclick="location.reload()">Sınav sayfasına dön</a></p>`;
+$("ogl").hidden=true;
+const ust=`<div class="sk">${["Sınıflar ve öğrenciler","Soru bazlı tablo"].map((t,n)=>`<button class="${git.sekme==n?"a":""}" onclick="sekme(${n})">${t}</button>`).join("")}</div>`;
+app.innerHTML=ust+`<div class="k">${git.sekme?soruTablo():git.s==null?kartlar():listele()}</div>`}
+function kartlar(){return dg("Yenile","panel()")+dg(`Tüm öğrenciler (${D.length})`,"sinifAc(-1)")+dg("Çıkış yap","location.reload()")+[5,6].map(n=>`<h2>${n}. Sınıflar</h2><div class="kl">${SINIFLAR.map((s,i)=>{if(+s[0]!=n)return"";const l=D.filter(x=>x.sube==s);return `<button onclick="sinifAc(${i})"><b>${ad_(s)}</b>${l.length} öğrenci<br><span class="s">Ortalama: ${ort(l)}</span></button>`}).join("")}</div>`).join("")}
+function listele(){const l=secilen(),bek=l.filter(([x])=>x.puan==null).length;
+return dg("← Sınıflar","geri()")+dg("Yenile","panel()")+dg("Yazdır","print()")+dg("Excel için indir (CSV)","csv()")+dg("Bu sınıfın soru tablosu","sekme(1)")+`<h2>${git.s?ad_(git.s)+" sınıfı":"Tüm öğrenciler"}</h2><p><b>${l.length}</b> öğrenci · Ortalama: <b>${ort(l.map(a=>a[0]))}</b>${bek?` · ${bek} puanlanmadı`:""}</p><div class="tb"><table><tr><th>Ad Soyad</th><th>No</th><th>Sınıf</th><th>Doğru</th><th>Puan</th><th>Tarih</th></tr>${l.map(([x,i])=>`<tr onclick="ogrenci(${i})"><td>📁 ${esc(x.ad_soyad)}</td><td>${x.okul_no}</td><td>${ad_(x.sube)}</td><td>${x.g==6?dogru(x)+"/"+S.length:"dosya"}</td><td><b>${x.puan??"—"}</b></td><td>${new Date(x.tarih).toLocaleString("tr")}</td></tr>`).join("")}</table></div>`}
+function soruTablo(){const l=secilen(),a=l.filter(([x])=>x.g==6),b=l.filter(([x])=>x.g==5);
+let h=dg("← Sınıflar","geri()")+dg("Yazdır","print()")+`<h2>${git.s?ad_(git.s):"Tüm sınıflar"}</h2>`;
+if(a.length)h+=`<div class="tb"><table><tr><th>6. sınıf</th>${S.map((q,i)=>`<th>${i+1}</th>`).join("")}<th>Puan</th></tr>${a.map(([x,i])=>`<tr onclick="ogrenci(${i})"><td>${esc(x.ad_soyad)}</td>${S.map((q,n)=>`<td>${alinan(x,n+1)}</td>`).join("")}<td><b>${x.puan}</b></td></tr>`).join("")}<tr><td><b>Başarı %</b></td>${S.map((q,n)=>`<td>${Math.round(100*a.reduce((t,[x])=>t+ +alinan(x,n+1),0)/(a.length*enCok(n+1)))}</td>`).join("")}<td><b>${ort(a.map(y=>y[0]))}</b></td></tr></table></div>`;
+if(b.length)h+=`<div class="tb"><table><tr><th>5. sınıf</th><th>Writer (50)</th><th>Impress (50)</th><th>Puan</th></tr>${b.map(([x,i])=>`<tr onclick="ogrenci(${i})"><td>${esc(x.ad_soyad)}</td><td>${x.puan_writer??"—"}</td><td>${x.puan_impress??"—"}</td><td><b>${x.puan??"—"}</b></td></tr>`).join("")}</table></div>`;
+return h+(l.length?"":"<p>Kayıt yok.</p>")}
+function ogrenci(i){const x=D[i];
+let h=dg("← Listeye dön","ciz()")+`<h2>${esc(x.ad_soyad)}</h2><p>${ad_(x.sube)} · No: ${x.okul_no} · Puan: <b>${x.puan??"—"}</b></p>`;
+if(x.g==5)h+=dg("⬇ Writer dosyası",`indir(${i},'writer.odt')`)+dg("⬇ Impress dosyası",`indir(${i},'impress.odp')`)+[["pw","Writer puanı (0–50)",x.puan_writer],["pi","Impress puanı (0–50)",x.puan_impress]].map(([id,t,v])=>`<label>${t}</label><input id="${id}" type="number" min="0" max="50" value="${v??""}">`).join("");
+else h+=S.map(([b,m],n)=>`<div class="k"><b>${n+1}. ${b}</b>${m.map(([q],j)=>{const id=`${n+1}.${j+1}`,k=ANAHTAR.find(k=>k.soru==id),c=x.cevaplar?.[id];return `<p class="s">${k&&c===k.dogru?"✅":"❌"} ${q} <br>Cevap: <b>${esc(c||"boş")}</b>${k&&c!==k.dogru?` · Doğrusu: ${esc(k.dogru)}`:""}</p>`}).join("")}<label>Bu sorunun puanı (en çok ${enCok(n+1)})</label><input data-n="${n+1}" type="number" min="0" max="${enCok(n+1)}" step="any" value="${alinan(x,n+1)}"></div>`).join("");
+app.innerHTML=`<div class="k">${h}${dg("Puanı kaydet",`kaydet(${i})`)}</div>`;scrollTo(0,0)}
+async function kaydet(i){const x=D[i];let veri,tablo;
+const gecerli=(e,m)=>e.value!==""&&+e.value>=0&&+e.value<=m+.001;
+if(x.g==5){if(!gecerli($("pw"),50)||!gecerli($("pi"),50))return alert("İki puanı da 0–50 arasında girin.");tablo="sinav5_teslim";veri={puan_writer:+$("pw").value,puan_impress:+$("pi").value}}
+else{const d={};let top=0;for(const e of document.querySelectorAll("[data-n]")){const n=+e.dataset.n;if(!gecerli(e,enCok(n)))return alert(n+". sorunun puanı geçersiz.");top+=+e.value;if(Math.abs(+e.value-oto(x,n))>.001)d[n]=+e.value}tablo="sinav2_sonuc";veri={duzeltme:d,puan:Math.round(top)}}
+const r=await api(`${OT}${tablo}?id=eq.${+x.id}`,{method:"PATCH",body:JSON.stringify(veri),headers:{Prefer:"return=representation"}},token);
+if(!r.ok||!(await r.json()).length)return alert("Kaydedilemedi. Tekrar giriş yapıp deneyin.");
+const id=x.id,g=x.g;await panel();ogrenci(D.findIndex(y=>y.id==id&&y.g==g))}
+function csv(){const h=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+[["Sınıf","No","Ad Soyad","Puan"],...secilen().map(([x])=>[x.sube,x.okul_no,x.ad_soyad,x.puan??""])].map(s=>s.map(h).join(";")).join("\n")]));a.download="sinav_sonuclari.csv";a.click()}
+async function indir(n,ad){const x=D[n];if(!/^5[A-F]\/\d+-\d+$/.test(x.klasor))return alert("Dosya yolu geçersiz.");const r=await api(`/storage/v1/object/authenticated/sinav5/${x.klasor}/${ad}`,{},token);if(!r.ok)return alert("Dosya indirilemedi.");const a=document.createElement("a");a.href=URL.createObjectURL(await r.blob());a.download=`${x.sube.replace("/","")}_${x.okul_no}_${x.ad_soyad}_${ad}`;a.click()}
 let o5;
 function besinci(){baslik("5. Sınıf");app.innerHTML=`<div class="k"><h2>Sınava giriş</h2><label>Adın ve soyadın</label><input id="ad"><label>Okul numaran</label><input id="no" type="number" min="1"><label>Sınıfın</label><select id="sb"><option value="">Seç...</option>${[..."ABCDEF"].map(x=>`<option>5/${x}</option>`).join("")}</select><button onclick="basla5()">Sınava başla</button><p><a onclick="secim()">← Sınıf düzeyini değiştir</a></p></div>`}
 async function basla5(){const o={ad_soyad:$("ad").value.trim(),okul_no:+$("no").value,sube:$("sb").value};
@@ -117,10 +158,5 @@ try{for(const[f,ad,tur]of[[w,"writer.odt","text"],[i,"impress.odp","presentation
 const r=await api("/rest/v1/sinav5_teslim",{method:"POST",body:JSON.stringify({...o5,klasor})});
 if(r.status==409)return d.textContent="Bu numarayla daha önce teslim yapılmış. Öğretmenine haber ver.";
 if(!r.ok)throw 0;app.innerHTML='<div class="k"><h2>Dosyaların teslim edildi ✅</h2></div>'}catch{$("g5").disabled=false;d.textContent="Yüklenemedi. Sayfayı kapatma, tekrar dene."}}
-let l5=[];
-async function panel5(){const r=await api("/rest/v1/sinav5_teslim?select=*&order=sube,okul_no",{},token);if(!r.ok)return alert("Teslimler alınamadı.");l5=await r.json();
-app.innerHTML=`<div class="k"><h2>5. sınıf teslimleri: ${l5.length}</h2><a onclick="panel()">← 6. sınıf sonuçları</a></div>`+l5.map((x,n)=>`<div class="k"><b>${esc(x.sube)} · ${x.okul_no} · ${esc(x.ad_soyad)}</b><p><a onclick="indir(${n},'writer.odt')">⬇ Writer</a> &nbsp; <a onclick="indir(${n},'impress.odp')">⬇ Impress</a></p></div>`).join("")}
-async function indir(n,ad){const x=l5[n],r=await api(`/storage/v1/object/authenticated/sinav5/${x.klasor}/${ad}`,{},token);if(!r.ok)return alert("Dosya indirilemedi.");const a=document.createElement("a");a.href=URL.createObjectURL(await r.blob());a.download=`${x.sube.replace("/","")}_${x.okul_no}_${x.ad_soyad}_${ad}`;a.click()}
-
 secim();
 </script></body></html>
