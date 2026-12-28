@@ -51,16 +51,43 @@ async function basla(){const o={ad_soyad:$("ad").value.trim(),okul_no:+$("no").v
 if(!o.ad_soyad||!(o.okul_no>0)||!o.sube)return alert("Tüm bilgileri doldur.");
 try{const r=await api("/rest/v1/rpc/sinav2_girdi_mi",{method:"POST",body:JSON.stringify({no:o.okul_no})});if(!r.ok)throw 0;if(await r.json())return alert("Bu numarayla sınav zaten gönderilmiş.")}catch{return alert("Bağlantı kurulamadı. Öğretmenine haber ver.")}
 ogr=o;sinav()}
-function sinav(){let t={};try{t=JSON.parse(localStorage.getItem("s2-"+ogr.okul_no))||{}}catch{}
-app.innerHTML=S.map(([b,m],i)=>`<div class="k"><b>${i+1}. ${b}</b>${m.map(([q,o],j)=>{const id=`${i+1}.${j+1}`;return `<label>${q}</label>`+(o?`<select data-k="${id}"><option value="">Seç...</option>${o.map(x=>{const[v,y]=Array.isArray(x)?x:[x,x];return `<option value="${esc(v)}">${esc(y)}</option>`}).join("")}</select>`:`<textarea data-k="${id}"></textarea>`)}).join("")}</div>`).join("")+`<button id="g" onclick="gonder()">Sınavı bitir</button><p id="d" role="status"></p>`;
-document.querySelectorAll("[data-k]").forEach(e=>{e.value=t[e.dataset.k]||"";e.oninput=()=>{try{localStorage.setItem("s2-"+ogr.okul_no,JSON.stringify(cevap()))}catch{}}});scrollTo(0,0)}
-const cevap=()=>Object.fromEntries([...document.querySelectorAll("[data-k]")].map(e=>[e.dataset.k,e.value]));
+const sade=s=>String(s||"").toLocaleLowerCase("tr").replace(/[ıîçğöşü]/g,c=>"iicgosu"["ıîçğöşü".indexOf(c)]).trim();
+const tek=(v,kurallar)=>{const m=kurallar.filter(k=>k[0].test(sade(v)));return m.length==1?m[0][1]:v||""};
+const KURAL={
+3:[[/^site\b/,'site:'],[/^["“”«]|tirnak/,'"..."'],[/^filetype/,'filetype:'],[/^intitle/,'intitle:'],[/^[^:]*\+/,'...+...']],
+7:[[/video/,"Video konferans"],[/telefon/,"Telefon araması"],[/posta|mail/,"E-posta"]],
+8:[[/^resmi/,"Resmî"],[/^samimi/,"Samimi"]],
+18:[[/^metin/,"Metin"],[/^gorsel|^goruntu/,"Görsel"],[/^ses/,"Ses"],[/^sayi/,"Sayısal veri"],[/^sensor/,"Sensör verisi"]],
+20:[[/^d(ogru)?$/,"D"],[/^y(anlis)?$/,"Y"]]};
+function cevir(t){const a={};S.forEach(([b,m],i)=>m.forEach(([q,o],j)=>{const n=i+1,id=`${n}.${j+1}`;let v=t[id]||"";
+if(n==5){const var_=k=>(String(t[k]||"").match(/\d+/g)||[]).includes(String(j+1)),e=var_("es"),f=var_("fz");v=e&&!f?zaman[0]:f&&!e?zaman[1]:""}
+else if(n==1)v=v.trim();else if(KURAL[n]&&!(n==8&&j==1))v=tek(v,KURAL[n]);a[id]=v}));return a}
+let t={},secili="";
+function yaz(k,v){t[k]=v;try{localStorage.setItem("s3-"+ogr.okul_no,JSON.stringify(t))}catch{}}
+const kutu=(k,w)=>`<input aria-label="${k}" value="${esc(t[k])}" oninput="yaz('${k}',this.value)" style="width:${w};padding:8px">`;
+const sik=(id,o)=>o.map(x=>{const[v,y]=Array.isArray(x)?x:[x,x];return `<label style="font-weight:400"><input type="radio" name="${id}" value="${esc(v)}" ${t[id]==v?"checked":""} onchange="yaz(this.name,this.value)" style="width:auto;margin-right:8px">${esc(y)}</label>`}).join("");
+const kelime=(j,x)=>`<button type="button" onclick="event.stopPropagation();sec('6.${j+1}')" style="width:auto;margin:3px;padding:8px 12px;${secili=="6."+(j+1)?"outline:3px solid #ffd34d":""}">${x}</button>`;
+function sec(k){if(t[k]){yaz(k,"");secili=""}else secili=secili==k?"":k;gruplar()}
+function koy(g){if(!secili)return;yaz(secili,arac[g]);secili="";gruplar()}
+function gruplar(){const m=S[5][1];$("q6").innerHTML=`<p class="s">Bir kelimeye tıkla, sonra ait olduğu gruba tıkla. Geri almak için gruptaki kelimeye tıkla.</p><div>${m.map(([x],j)=>t["6."+(j+1)]?"":kelime(j,x)).join("")}</div>`+arac.map((g,n)=>`<div onclick="koy(${n})" style="border:2px dashed #5b8fff;border-radius:10px;padding:10px;margin-top:10px;min-height:60px;cursor:pointer"><b>${g} iletişim teknolojileri</b><br>${m.map(([x],j)=>t["6."+(j+1)]==g?kelime(j,x):"").join("")}</div>`).join("")}
+function govde(n,m){
+if(n==1)return m.map(([q],j)=>`<p>( ${kutu("1."+(j+1),"56px")} ) ${q}</p>`).join("");
+if(n==5)return `<p>${m.map(([q],j)=>`${j+1}. ${q}`).join("<br>")}</p><label>Eş zamanlı iletişim numaraları</label>${kutu("es","100%")}<label>Farklı zamanlı iletişim numaraları</label>${kutu("fz","100%")}`;
+if(n==6)return `<div id="q6"></div>`;
+const ipucu={3:"Operatörler: "+op.join("  ,  "),7:"Araçlar: video konferans, telefon araması, e-posta",18:"Girdi türleri: "+girdi.join(", "),20:"Parantez içine D veya Y yaz."}[n];
+return (ipucu?`<p class="s">${esc(ipucu)}</p>`:"")+m.map(([q,o],j)=>{const id=`${n}.${j+1}`;
+if(n==20)return `<p>( ${kutu(id,"56px")} ) ${q}</p>`;
+if([3,7,18].includes(n)||id=="8.1")return `<label>${q}</label>${kutu(id,"100%")}`;
+return (q?`<label>${q}</label>`:"")+sik(id,o)}).join("")}
+function sinav(){t={};secili="";try{t=JSON.parse(localStorage.getItem("s3-"+ogr.okul_no))||{}}catch{}
+app.innerHTML=S.map(([b,m],i)=>`<div class="k"><b>${i+1}. ${b}</b>${govde(i+1,m)}</div>`).join("")+`<button id="g" onclick="gonder()">Sınavı bitir</button><p id="d" role="status"></p>`;gruplar();scrollTo(0,0)}
+const cevap=()=>cevir(t);
 async function gonder(){const a=cevap(),bos=Object.values(a).filter(x=>!x).length;
 if(!$("g").dataset.onay){$("g").dataset.onay=1;$("g").textContent="Emin misin? Göndermek için tekrar bas";$("d").textContent=bos?bos+" boş alan var.":"";return}
 $("g").disabled=true;
 try{const r=await api("/rest/v1/sinav2_sonuc",{method:"POST",body:JSON.stringify({...ogr,cevaplar:a})});
 if(r.status==409)return $("d").textContent="Bu numarayla sınav zaten gönderilmiş. Öğretmenine haber ver.";
-if(!r.ok)throw 0;try{localStorage.removeItem("s2-"+ogr.okul_no)}catch{}
+if(!r.ok)throw 0;try{localStorage.removeItem("s3-"+ogr.okul_no)}catch{}
 app.innerHTML='<div class="k"><h2>Sınavın kaydedildi ✅</h2></div>'}catch{$("g").disabled=false;$("d").textContent="Gönderilemedi. Sayfayı kapatma, tekrar dene."}}
 
 let token,liste=[];
