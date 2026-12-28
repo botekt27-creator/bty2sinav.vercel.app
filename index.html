@@ -1,0 +1,99 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BTY Sınavı</title><style>
+body{margin:0;background:#131a23;color:#eef2f7;font:16px system-ui,sans-serif}main{max-width:720px;margin:auto;padding:16px}
+header p,.s{color:#9fb0c4;font-size:14px}h1{font-size:21px;margin:0}
+.k{background:#1b2634;border:1px solid #2e3b4e;border-radius:14px;padding:18px;margin:14px 0}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input,select,textarea{box-sizing:border-box;width:100%;padding:12px;background:#131a23;color:#eef2f7;border:2px solid #2e3b4e;border-radius:10px;font:inherit}
+button{width:100%;padding:14px;margin-top:14px;background:#5b8fff;color:#fff;border:0;border-radius:10px;font:600 16px system-ui}
+a{color:#9fb0c4;cursor:pointer;text-decoration:underline}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #2e3b4e;padding:6px}td input{width:64px;padding:4px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:16px}.g button{margin:0;padding:26px;background:#131a23;border:3px solid #2e3b4e;border-radius:16px;font-size:18px}.g b{display:block;width:64px;height:64px;line-height:64px;margin:0 auto 8px;border-radius:50%;background:#5b8fff;font-size:30px}
+</style></head><body><main>
+<header><h1>💻 Bilişim Teknolojileri ve Yazılım</h1><p id="alt"></p></header>
+<div id="app"></div><p style="text-align:center"><a onclick="ogretmen()">Öğretmen girişi</a></p></main>
+<script>
+// BURAYI DOLDURUN
+const URL_="NEXT_PUBLIC_SUPABASE_URL=https://vstnlhpwlchnerkbnzuj.supabase.co", KEY="NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_GeJPfoE1j7iZWSPItTgf9Q_7QFVwXdV";
+const $=id=>document.getElementById(id), app=$("app");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api=(p,o={},t)=>fetch(URL_+p,{...o,headers:{apikey:KEY,"Content-Type":"application/json",...(t&&{Authorization:"Bearer "+t}),...o.headers}});
+const harf=a=>a.map((x,i)=>["ABCD"[i],"ABCD"[i]+") "+x]);
+const sira=["1","2","3","4","5","6"], op=['site:','"..."','filetype:','intitle:','...+...'];
+const zaman=["Eş zamanlı","Farklı zamanlı"], arac=["Yazılı","Sesli","Görüntülü ve sesli"], ilet=["Video konferans","Telefon araması","E-posta"];
+const girdi=["Metin","Görsel","Ses","Sayısal veri","Sensör verisi"], dy=["D","Y"];
+const c=(soru,secenek)=>[[soru,secenek]], l=(liste,secenek)=>liste.split("|").map(x=>[x,secenek]);
+const S=[
+["Zeynep “Siber zorbalığın önlenmesi” videosu hazırlayacak. Adımları 1’den 6’ya sıralayın.",l("Videoyu izler, hataları düzeltir ve kaydeder.|Videonun konusunu ve amacını belirler.|Sahne çizimleriyle hikâye panosu (storyboard) oluşturur.|Hikâyeyi sahnelere ayırarak senaryoyu yazar.|Gerekli görüntüleri ve sesleri hazırlar.|Görüntüleri sıraya koyar, ses ve yazıları ekler.",sira)],
+["Video düzenleme programlarının temel amacı nedir?",c("",harf(["Metin yazmak","Videoyu düzenlemek","Resim çizmek","Tablo oluşturmak"]))],
+["Tarayıcınızı açın. Her öğrencinin kullanması gereken arama operatörünü seçin.",l('Efe: eba.gov.tr sitesinde “sıfır atık” araştırmak|Elif: “Güvenli internet” ifadesini birebir bulmak|Arda: Deprem çantasıyla ilgili yalnızca PDF bulmak|Duru: Başlığında “dijital ayak izi” geçen sayfaları bulmak|Ali: “Siber” ve “zorbalık” kelimelerini birlikte aramak',op)],
+["İnternette “papatya resmi” aramak için hangi sekme kullanılır?",c("",harf(["Haritalar","Haberler","Alışveriş","Görseller"]))],
+["İletişim durumlarını sınıflandırın.",l("Öğretmene e-posta ile ödev göndermek|Telefonla arkadaşıyla konuşmak|Görüntülü görüşme yapmak|İnternet forumunda soru paylaşmak|Çevrim içi derste öğretmene soru sormak|Arkadaşa sesli mesaj göndermek",zaman)],
+["İletişim araçlarını türlerine göre gruplandırın.",l("Kamera|Bilgisayar|Cep telefonu|Telsiz|MP3|Mektup|Televizyon|Ev telefonu|Radyo|Mesaj (SMS)|Afiş|Dergi|E-posta|Tablet|Gazete",arac)],
+["En uygun iletişim aracını seçin.",l("Acil bir haberi hemen vermek|Farklı şehirlerdeki ekibin birbirini görerek toplanması|Öğretmene ödev dosyası göndermek",ilet)],
+["E-posta yazma kuralları",[["Öğretmeninize e-posta yazarken nasıl bir dil kullanmalısınız?",["Resmî","Samimi"]],["E-postanın tamamını BÜYÜK HARFLE yazmak ne anlama gelir?",["Daha kibar olmak","Bağırmak gibi algılanır","Resmî yazmak","Mesajın gizli olduğunu belirtmek"]]]],
+["İnternetteki bir fotoğrafı izinsiz ve kaynak göstermeden kendi çalışması gibi sunmak hangisine aykırıdır?",c("",harf(["Gizlilik ve kişisel verilerin korunması","Fikri mülkiyet ve telif haklarına saygı","Çevrim içi ortamlarda nezaket kuralları","Güçlü parola kullanma zorunluluğu"]))],
+["Ayşe, arkadaşını küçük düşüren bir yorumu yaymaktan vazgeçip öğretmenine bildirdi. Bu neye örnektir?",c("",harf(["Siber zorbalık yapma","Telif hakkı ihlali","Dijital ortamda sorumlu ve etik davranma","Kişisel verilerini izinsiz paylaşma"]))],
+["Çevrim içi ortamlarda tanımadığımız kişilere gerçek ........ vermemek doğru bir davranıştır.",c("",["kimlik bilgilerini","şifrelerini"])],
+["“Hesabınız kapatılacak, şifrenizi yenilemek için hemen tıklayın” e-postasında ilk ne yapılmalıdır?",c("",harf(["Bağlantıya tıklayıp yeni şifre belirlemek","Mesajı tüm arkadaşlara iletmek","Gönderici adresini kontrol edip şüpheli olarak işaretlemek","Bilgisayarı kapatıp ertesi gün tıklamak"]))],
+["Hangi parola en güçlüdür?",c("",harf(["123456789","ahmet2014","qwerty123","M!4v_K3d#9p"]))],
+["Üzerinde çarpı olan $ (NC - Ticari Olmayan) işaretli görselin kullanım şartı nedir?",c("",harf(["Her türlü ticari işte izinsiz satılabilir","Ticari kazanç sağlamayan projelerde kaynak gösterilerek kullanılabilir"]))],
+["Yapay zekâya “kedi” yerine yanlışlıkla “köpek” etiketli fotoğraflar verilirse ne olur?",c("",harf(["Sistem daha hızlı çalışır","Gelecekteki testlerde yanlış sınıflandırma yapar","Hatayı kendi kendine düzeltir","Veri depolama alanı artar"]))],
+["Trafik yoğunluğunu doğru tahmin için veriler çok sayıda ve ........ olmalıdır.",c("",["çeşitli","tek tip"])],
+["Kantindeki ürün satışını tahmin etmek için en uygun veri hangisidir?",c("",harf(["Öğrencilerin boy ve kilo bilgileri","Geçmiş ayların günlük satış sayıları ve mevsim bilgileri"]))],
+["Örnekleri girdi türüyle eşleştirin.",l("Çeviri uygulamasına yazılan cümleler|Yüz tanıma ile kilit açmak|Sesli asistana soru sormak|Hava tahminindeki sıcaklık ölçümleri|Akıllı saatin adım sayması",girdi)],
+["Ses tanıma testinde gürültü hatalarını azaltmak için kayıtlar ........ yenilenmelidir.",c("",["sessiz bir ortamda","kalabalık bir sınıfta"])],
+["Doğruysa D, yanlışsa Y seçin.",l("Yapay zekâ ne kadar az veriyle eğitilirse o kadar doğru sonuç verir.|Verilerin doğru etiketlenmesi etkili girdinin özelliğidir.|Yapay zekânın bilgilerini başka kaynaklardan doğrulamaya gerek yoktur.|Öneri sistemleri ilgimize göre video, müzik veya ürün önerir.",dy)]];
+
+let ogr;
+const baslik=s=>$("alt").textContent=s+" · 1. Dönem 2. Uygulama Sınavı";
+function secim(){baslik("5. ve 6. Sınıflar");app.innerHTML=`<div class="k"><h2>Hangi sınıftasın?</h2><p class="s">Sınıf düzeyini seç, sonra bilgilerini yazacaksın.</p><div class="g"><button onclick="besinci()"><b>5</b>5. Sınıf</button><button onclick="giris()"><b>6</b>6. Sınıf</button></div></div>`}
+function giris(){baslik("6. Sınıf");app.innerHTML=`<div class="k"><h2>Sınava giriş</h2><p class="s">Sınava yalnızca bir kez girebilirsin.</p><label>Adın ve soyadın</label><input id="ad"><label>Okul numaran</label><input id="no" type="number" min="1"><label>Sınıfın</label><select id="sb"><option value="">Seç...</option>${[..."ABCDEF"].map(x=>`<option>6/${x}</option>`).join("")}</select><button onclick="basla()">Sınava başla</button><p><a onclick="secim()">← Sınıf düzeyini değiştir</a></p></div>`}
+async function basla(){const o={ad_soyad:$("ad").value.trim(),okul_no:+$("no").value,sube:$("sb").value};
+if(!o.ad_soyad||!(o.okul_no>0)||!o.sube)return alert("Tüm bilgileri doldur.");
+try{const r=await api("/rest/v1/rpc/sinav2_girdi_mi",{method:"POST",body:JSON.stringify({no:o.okul_no})});if(!r.ok)throw 0;if(await r.json())return alert("Bu numarayla sınav zaten gönderilmiş.")}catch{return alert("Bağlantı kurulamadı. Öğretmenine haber ver.")}
+ogr=o;sinav()}
+function sinav(){let t={};try{t=JSON.parse(localStorage.getItem("s2-"+ogr.okul_no))||{}}catch{}
+app.innerHTML=S.map(([b,m],i)=>`<div class="k"><b>${i+1}. ${b}</b>${m.map(([q,o],j)=>{const id=`${i+1}.${j+1}`;return `<label>${q}</label>`+(o?`<select data-k="${id}"><option value="">Seç...</option>${o.map(x=>{const[v,y]=Array.isArray(x)?x:[x,x];return `<option value="${esc(v)}">${esc(y)}</option>`}).join("")}</select>`:`<textarea data-k="${id}"></textarea>`)}).join("")}</div>`).join("")+`<button id="g" onclick="gonder()">Sınavı bitir</button><p id="d" role="status"></p>`;
+document.querySelectorAll("[data-k]").forEach(e=>{e.value=t[e.dataset.k]||"";e.oninput=()=>{try{localStorage.setItem("s2-"+ogr.okul_no,JSON.stringify(cevap()))}catch{}}});scrollTo(0,0)}
+const cevap=()=>Object.fromEntries([...document.querySelectorAll("[data-k]")].map(e=>[e.dataset.k,e.value]));
+async function gonder(){const a=cevap(),bos=Object.values(a).filter(x=>!x).length;
+if(!$("g").dataset.onay){$("g").dataset.onay=1;$("g").textContent="Emin misin? Göndermek için tekrar bas";$("d").textContent=bos?bos+" boş alan var.":"";return}
+$("g").disabled=true;
+try{const r=await api("/rest/v1/sinav2_sonuc",{method:"POST",body:JSON.stringify({...ogr,cevaplar:a})});
+if(r.status==409)return $("d").textContent="Bu numarayla sınav zaten gönderilmiş. Öğretmenine haber ver.";
+if(!r.ok)throw 0;try{localStorage.removeItem("s2-"+ogr.okul_no)}catch{}
+app.innerHTML='<div class="k"><h2>Sınavın kaydedildi ✅</h2></div>'}catch{$("g").disabled=false;$("d").textContent="Gönderilemedi. Sayfayı kapatma, tekrar dene."}}
+
+let token,liste=[];
+function ogretmen(){app.innerHTML=`<div class="k"><h2>Öğretmen girişi</h2><label>E-posta</label><input id="ep" type="email"><label>Şifre</label><input id="sf" type="password"><button onclick="oturum()">Giriş</button></div>`}
+async function oturum(){const r=await api("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:$("ep").value,password:$("sf").value})});if(!r.ok)return alert("Giriş başarısız.");token=(await r.json()).access_token;panel()}
+async function panel(sube=""){const r=await api("/rest/v1/sinav2_sonuc?select=*&order=sube,okul_no",{},token);if(!r.ok)return alert("Sonuçlar alınamadı.");liste=await r.json();
+const g=liste.filter(x=>!sube||x.sube==sube);
+app.innerHTML=`<div class="k"><select onchange="panel(this.value)"><option value="">Tüm şubeler</option>${[..."ABCDEF"].map(x=>`<option ${sube=="6/"+x?"selected":""}>6/${x}</option>`).join("")}</select><p>${g.length} öğrenci</p><p><a onclick="panel5()">5. sınıf teslimlerini göster</a></p><button onclick="csv()">Tümünü Excel için indir (CSV)</button></div>`+g.map(x=>`<div class="k"><b>${esc(x.sube)} · ${x.okul_no} · ${esc(x.ad_soyad)} — Puan: ${x.puan}</b></div>`).join("")}
+function csv(){const h=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+[["Şube","No","Ad Soyad","Puan"],...liste.map(x=>[x.sube,x.okul_no,x.ad_soyad,x.puan])].map(s=>s.map(h).join(";")).join("\n")]));a.download="6_sinif_sonuclar.csv";a.click()}
+let o5;
+function besinci(){baslik("5. Sınıf");app.innerHTML=`<div class="k"><h2>Sınava giriş</h2><label>Adın ve soyadın</label><input id="ad"><label>Okul numaran</label><input id="no" type="number" min="1"><label>Sınıfın</label><select id="sb"><option value="">Seç...</option>${[..."ABCDEF"].map(x=>`<option>5/${x}</option>`).join("")}</select><button onclick="basla5()">Sınava başla</button><p><a onclick="secim()">← Sınıf düzeyini değiştir</a></p></div>`}
+async function basla5(){const o={ad_soyad:$("ad").value.trim(),okul_no:+$("no").value,sube:$("sb").value};
+if(!o.ad_soyad||!Number.isInteger(o.okul_no)||o.okul_no<1||!o.sube)return alert("Tüm bilgileri doldur.");
+try{const r=await api("/rest/v1/rpc/sinav5_girdi_mi",{method:"POST",body:JSON.stringify({no:o.okul_no})});if(!r.ok)throw 0;if(await r.json())return alert("Bu numarayla dosyalar zaten teslim edilmiş.")}catch{return alert("Bağlantı kurulamadı. Öğretmenine haber ver.")}
+o5=o;gorev5()}
+function gorev5(){app.innerHTML=`<div class="k"><b>${esc(o5.ad_soyad)} · ${o5.sube} · ${o5.okul_no}</b></div>
+<div class="k"><h2>1. Görev: Writer – “Temiz Okul, Mutlu Çocuklar”</h2><p>Görselleri indir, Writer belgesine sırayla ekle ve hikâyeni yaz. Belgenin başına adını soyadını, sınıfını, numaranı ve tarihi yaz.</p><ol><li><b>Başlangıç:</b> Sabah okula gelen iki arkadaş bahçede ne gördü, ne hissetti? (En az 1 kalın ve 1 italik kelime kullan.)</li><li><b>Çözüm:</b> Sorunu çözmek için bir araya gelip neler yaptılar? (Önemli 1 cümleyi altı çizili ve 12 punto yap.)</li><li><b>Sonuç:</b> Bahçe temizlendikten sonra neler değişti, çocuklar neler yaptı?</li></ol>
+${[1,2,3].map(i=>`<p><img src="gorsel${i}.jpg" alt="${i}. görsel" style="width:160px;border-radius:10px"><br><a href="gorsel${i}.jpg" download>⬇ ${i}. görseli indir</a></p>`).join("")}</div>
+<div class="k"><h2>2. Görev: Impress – Bilişim Etiği Sunumu</h2><ol><li><b>Kapak:</b> Sunum başlığı ve öğrenci bilgilerin.</li><li><b>3 bilişim etiği ilkesi:</b> Her biri için kısa bir açıklama.</li><li><b>Teşekkürler:</b> Kapanış cümlesi ve bir görsel.</li></ol></div>
+<div class="k"><h2>Dosyalarını yükle</h2><p class="s">Writer dosyası .odt, Impress dosyası .odp olmalı (en çok 5 MB). Teslim yalnızca bir kez yapılır.</p><label>Writer dosyan (.odt)</label><input id="fw" type="file" accept=".odt"><label>Impress dosyan (.odp)</label><input id="fi" type="file" accept=".odp"><button id="g5" onclick="teslim()">Dosyaları teslim et</button><p id="d5" role="status"></p></div>`;scrollTo(0,0)}
+async function teslim(){const w=$("fw").files[0],i=$("fi").files[0],d=$("d5");
+const uygun=(f,u)=>f&&f.name.toLowerCase().endsWith(u)&&f.size>0&&f.size<=5242880;
+if(!uygun(w,".odt")||!uygun(i,".odp"))return d.textContent="İki dosyayı da seç: .odt ve .odp, her biri en çok 5 MB.";
+$("g5").disabled=true;d.textContent="Yükleniyor, sayfayı kapatma...";
+const klasor=`${o5.sube.replace("/","")}/${o5.okul_no}-${Date.now()}`;
+try{for(const[f,ad,tur]of[[w,"writer.odt","text"],[i,"impress.odp","presentation"]]){const r=await api(`/storage/v1/object/sinav5/${klasor}/${ad}`,{method:"POST",body:f,headers:{"Content-Type":"application/vnd.oasis.opendocument."+tur}});if(!r.ok)throw 0}
+const r=await api("/rest/v1/sinav5_teslim",{method:"POST",body:JSON.stringify({...o5,klasor})});
+if(r.status==409)return d.textContent="Bu numarayla daha önce teslim yapılmış. Öğretmenine haber ver.";
+if(!r.ok)throw 0;app.innerHTML='<div class="k"><h2>Dosyaların teslim edildi ✅</h2></div>'}catch{$("g5").disabled=false;d.textContent="Yüklenemedi. Sayfayı kapatma, tekrar dene."}}
+let l5=[];
+async function panel5(){const r=await api("/rest/v1/sinav5_teslim?select=*&order=sube,okul_no",{},token);if(!r.ok)return alert("Teslimler alınamadı.");l5=await r.json();
+app.innerHTML=`<div class="k"><h2>5. sınıf teslimleri: ${l5.length}</h2><a onclick="panel()">← 6. sınıf sonuçları</a></div>`+l5.map((x,n)=>`<div class="k"><b>${esc(x.sube)} · ${x.okul_no} · ${esc(x.ad_soyad)}</b><p><a onclick="indir(${n},'writer.odt')">⬇ Writer</a> &nbsp; <a onclick="indir(${n},'impress.odp')">⬇ Impress</a></p></div>`).join("")}
+async function indir(n,ad){const x=l5[n],r=await api(`/storage/v1/object/authenticated/sinav5/${x.klasor}/${ad}`,{},token);if(!r.ok)return alert("Dosya indirilemedi.");const a=document.createElement("a");a.href=URL.createObjectURL(await r.blob());a.download=`${x.sube.replace("/","")}_${x.okul_no}_${x.ad_soyad}_${ad}`;a.click()}
+
+secim();
+</script></body></html>
